@@ -1,29 +1,88 @@
+
+import math
+
+
 def parse_walk_schedule(schedule_spec):
-    pets_str, mins_str, weekend_str = schedule_spec.strip().split('-')
-    pets = int(pets_str)
-    mins = int(mins_str)
-    weekend_map = {"YES": 15.0, "NO": 0.0}
-    weekend_fee = weekend_map[weekend_str.strip().upper()]
-    base_fee = 20.0 if mins <= 30 else 35.0
-    total = base_fee + (pets * 5.0) + weekend_fee
-    return f"Walk: {pets} pets, {mins} mins - Total ${total:.2f}"
+    try:
+        if not isinstance(schedule_spec, str):
+            return "INVALID_INPUT"
+
+        parts = schedule_spec.strip().split('-')
+
+        if len(parts) != 3:
+            return "INVALID_INPUT"
+
+        pets_str, mins_str, weekend_str = parts
+
+        pets = int(pets_str)
+        mins = int(mins_str)
+
+        if pets <= 0 or mins <= 0:
+            return "INVALID_INPUT"
+
+        weekend_map = {"YES": 15.0, "NO": 0.0}
+        weekend = weekend_str.strip().upper()
+
+        if weekend not in weekend_map:
+            return "INVALID_INPUT"
+
+        weekend_fee = weekend_map[weekend]
+        base_fee = 20.0 if mins <= 30 else 35.0
+
+        total = base_fee + (pets * 5.0) + weekend_fee
+
+        return f"Walk: {pets} pets, {mins} mins - Total ${total:.2f}"
+
+    except (ValueError, TypeError, OverflowError):
+        return "INVALID_INPUT"
+
 
 def compute_pace_per_pet(walk_metrics_str):
-    mins_str, pets_str = walk_metrics_str.split('/')
-    mins = float(mins_str)
-    pets = float(pets_str)
-    pace = mins / pets
-    return round(pace, 2)
+    try:
+        if not isinstance(walk_metrics_str, str):
+            return None
+
+        parts = walk_metrics_str.split('/')
+
+        if len(parts) != 2:
+            return None
+
+        mins = float(parts[0])
+        pets = float(parts[1])
+
+        if not math.isfinite(mins) or not math.isfinite(pets):
+            return None
+
+        if mins < 0 or pets <= 0:
+            return None
+
+        pace = mins / pets
+
+        return round(pace, 2)
+
+    except (ValueError, TypeError, ZeroDivisionError, OverflowError):
+        return None
+
 
 def lookup_temperament_surcharge(temperament_code):
-    prefix = temperament_code.strip().upper()[:3]
-    surcharges = {
-        "CAL": 0.0,
-        "PLY": 5.0,
-        "REA": 12.0,
-        "AGG": 20.0
-    }
-    return surcharges[prefix]
+    try:
+        if not isinstance(temperament_code, str):
+            return 0.0
+
+        prefix = temperament_code.strip().upper()[:3]
+
+        surcharges = {
+            "CAL": 0.0,
+            "PLY": 5.0,
+            "REA": 12.0,
+            "AGG": 20.0
+        }
+
+        return surcharges.get(prefix, 0.0)
+
+    except (ValueError, TypeError, KeyError):
+        return 0.0
+
 
 def main():
     print("==== Running parse_walk_schedule ====")
@@ -37,6 +96,7 @@ def main():
     print("\n==== Running lookup_temperament_surcharge ====")
     t_input = input("Enter temperament code (e.g. CALM, PLAYFUL, AGGRESSIVE): ")
     print("Surcharge: $", lookup_temperament_surcharge(t_input))
+
 
 if __name__ == "__main__":
     main()
